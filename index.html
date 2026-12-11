@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퍼센트·날짜·급여 계산기 — 무료 3종 계산기</title>
+<meta name="description" content="퍼센트(전체의 X%·증감률·할인·비율), 날짜(두 날짜 사이 일수·D-day·N일 후), 급여(시급·일급·주급·월급·연봉 환산)를 한 페이지에서 계산합니다. 입력값은 서버로 전송되지 않고 브라우저 안에서만 처리합니다.">
+<meta name="keywords" content="퍼센트 계산기, 할인율 계산, 증감률 계산, 날짜 계산기, 디데이 계산기, D-day, 시급 계산기, 연봉 계산기, 월급 환산, 주휴수당, 최저임금">
+<meta name="author" content="디지털 꿀팁 연구소 (Digital Tips Lab)">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://k5w97d6dgb-dot.github.io/unit-calc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="퍼센트·날짜·급여 계산기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="퍼센트·날짜·급여 계산기 — 무료 3종 계산기">
+<meta property="og:description" content="할인·증감률·D-day·시급↔연봉 환산을 한 페이지에서. 100% 브라우저 로컬 처리, 회원가입 없이 무료.">
+<meta property="og:url" content="https://k5w97d6dgb-dot.github.io/unit-calc/">
+<meta property="og:image" content="https://k5w97d6dgb-dot.github.io/unit-calc/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="퍼센트·날짜·급여 계산기 — 세 가지 계산을 한 페이지에서">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="퍼센트·날짜·급여 계산기 — 무료 3종 계산기">
+<meta name="twitter:description" content="할인·증감률·D-day·시급↔연봉 환산을 한 페이지에서. 100% 브라우저 로컬 처리.">
+<meta name="twitter:image" content="https://k5w97d6dgb-dot.github.io/unit-calc/og-image.png">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234f46e5'/%3E%3Ctext x='50' y='72' font-family='Arial,sans-serif' font-size='56' font-weight='700' fill='white' text-anchor='middle'%3E%25%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "퍼센트·날짜·급여 계산기",
+  "url": "https://k5w97d6dgb-dot.github.io/unit-calc/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "inLanguage": "ko",
+  "description": "퍼센트 계산(전체의 X%, 증감률, 할인·할증, 비율), 날짜 계산(두 날짜 사이 일수, D-day, N일 후), 급여 환산(시급·일급·주급·월급·연봉)을 브라우저에서 바로 계산하는 무료 도구.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "featureList": [
+    "전체의 X%, 값 변화율(증감률), 할인·할증 후 금액, A는 B의 몇 %인지",
+    "두 날짜 사이 일수(초일 포함·미포함 선택)",
+    "기준일 + N일 전/후 날짜와 요일",
+    "오늘 기준 D-day 계산",
+    "시급·일급·주급·월급·연봉 상호 환산",
+    "주 소정근로시간·일 근로시간·주휴수당 포함 여부 설정",
+    "2026년 최저임금(10,320원) 프리셋",
+    "공제율을 직접 조정하는 실수령 참고 추정",
+    "100% 브라우저 로컬 처리"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "퍼센트 계산에서 'A는 B의 몇 %인지'는 어떻게 계산하나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A ÷ B × 100으로 계산합니다. 예를 들어 30은 200의 15%입니다. B가 0이면 나눌 수 없으므로 계산하지 않고 안내 문구를 표시합니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "날짜 계산에서 초일 포함과 미포함은 무엇이 다른가요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "두 날짜의 차이를 그대로 세면 미포함이고, 시작일을 하루로 세면 초일 포함입니다. 예를 들어 1월 1일부터 1월 3일까지는 미포함 2일, 초일 포함 3일입니다. 여행·근무일수처럼 첫날을 포함해 세는 경우에 초일 포함을 쓰세요." }
+    },
+    {
+      "@type": "Question",
+      "name": "D-day는 오늘을 어떻게 표시하나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "목표일이 오늘이면 D-Day, 남았다면 D-남은일수, 지났다면 D+지난일수로 표시합니다. 모든 계산은 기기의 로컬 날짜를 기준으로 하며, 날짜를 연·월·일 정수로 나눠 계산해 시간대(timezone) 차이로 하루가 밀리는 오차를 피합니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "시급을 월급으로 바꿀 때 주휴수당은 어떻게 반영되나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "주휴수당 포함을 켜면 주휴시간(주 소정근로시간 ÷ 5, 주 40시간이면 8시간)을 유급시간에 더합니다. 월 환산은 (주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12를 반올림해 계산하며, 주 40시간이면 48 × 4.345주 = 208.57시간을 반올림한 209시간입니다. 최저임금 월 환산액이 209시간을 쓰는 것과 같은 기준입니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "실수령액은 정확한가요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "정확한 금액이 아니라 참고용 추정치입니다. 실제 공제는 국민연금·건강보험·장기요양·고용보험 요율과 과세표준, 부양가족 수, 비과세 항목, 회사 규정에 따라 달라집니다. 이 도구는 사용자가 직접 조정한 공제율 하나로 세전 금액에서 빼기만 하므로, 급여명세서와 차이가 날 수 있습니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "입력한 금액이나 날짜가 서버로 전송되나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "아니요. 모든 계산은 브라우저 자바스크립트로만 처리하며 서버 전송·저장이 없습니다. 새로고침하면 입력값이 사라지고, 쿠키나 로컬 저장소에도 아무것도 남기지 않습니다." }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#calculators">계산기로 바로 가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="https://k5w97d6dgb-dot.github.io/">
+      <span class="brand-mark" aria-hidden="true">%</span>
+      <span class="brand-text">디지털 꿀팁 연구소</span>
+    </a>
+    <nav class="header-nav" aria-label="주요 섹션">
+      <a href="#calculators">계산기</a>
+      <a href="#guide">사용법</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <button type="button" id="themeToggle" class="theme-toggle" aria-label="다크 모드로 전환" aria-pressed="false">
+      <span class="theme-icon" aria-hidden="true">◐</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="trust-badge"><span class="dot" aria-hidden="true"></span>서버 전송 없이 브라우저 안에서만 로컬 처리</p>
+      <h1>퍼센트 · 날짜 · 급여<br>세 가지 계산을 한 페이지에서</h1>
+      <p class="hero-lead">할인가가 얼마인지, D-day가 며칠 남았는지, 시급이 연봉으로 얼마인지 — 계산기 찾아 헤매지 말고 여기서 바로 확인하세요. 설치·회원가입 없이 무료입니다.</p>
+    </div>
+  </section>
+
+  <section id="calculators" class="calculators">
+    <div class="wrap">
+      <div class="tabs" role="tablist" aria-label="계산기 종류">
+        <button type="button" class="tab" id="tabPercent" role="tab" aria-selected="true" aria-controls="panelPercent" tabindex="0">퍼센트</button>
+        <button type="button" class="tab" id="tabDate" role="tab" aria-selected="false" aria-controls="panelDate" tabindex="-1">날짜 · D-day</button>
+        <button type="button" class="tab" id="tabSalary" role="tab" aria-selected="false" aria-controls="panelSalary" tabindex="-1">시급 · 연봉</button>
+      </div>
+
+      <!-- ================= 퍼센트 ================= -->
+      <div class="tab-panel" id="panelPercent" role="tabpanel" aria-labelledby="tabPercent" tabindex="0">
+        <div class="calc-grid">
+
+          <article class="calc-card">
+            <h2 class="calc-title">전체의 X%</h2>
+            <p class="calc-desc">전체 금액에서 몇 퍼센트가 얼마인지 계산합니다.</p>
+            <div class="field-grid two">
+              <label class="field">
+                <span class="field-label">전체 값</span>
+                <span class="input-unit"><input type="text" id="pAll" class="input" inputmode="decimal" placeholder="예: 250000" autocomplete="off"><span class="unit">원</span></span>
+              </label>
+              <label class="field">
+                <span class="field-label">비율</span>
+                <span class="input-unit"><input type="text" id="pRate" class="input" inputmode="decimal" placeholder="예: 15" autocomplete="off"><span class="unit">%</span></span>
+              </label>
+            </div>
+            <output class="calc-result" id="rPAll" for="pAll pRate">값을 입력하면 바로 계산됩니다</output>
+          </article>
+
+          <article class="calc-card">
+            <h2 class="calc-title">값 변화율 (증감률)</h2>
+            <p class="calc-desc">이전 값에서 이후 값으로 얼마나 늘었거나 줄었는지 봅니다.</p>
+            <div class="field-grid two">
+              <label class="field">
+                <span class="field-label">이전 값</span>
+                <input type="text" id="pctFrom" class="input" inputmode="decimal" placeholder="예: 80000" autocomplete="off">
+              </label>
+              <label class="field">
+                <span class="field-label">이후 값</span>
+                <input type="text" id="pctTo" class="input" inputmode="decimal" placeholder="예: 100000" autocomplete="off">
+              </label>
+            </div>
+            <output class="calc-result" id="rChange" for="pctFrom pctTo">값을 입력하면 바로 계산됩니다</output>
+          </article>
+
+          <article class="calc-card">
+            <h2 class="calc-title">할인 · 할증 후 금액</h2>
+            <p class="calc-desc">정가에서 할인하거나 할증한 뒤의 금액과 차액을 계산합니다.</p>
+            <div class="field-grid three">
+              <label class="field">
+                <span class="field-label">원래 금액</span>
+                <span class="input-unit"><input type="text" id="salePrice" class="input" inputmode="decimal" placeholder="예: 59000" autocomplete="off"><span class="unit">원</span></span>
+              </label>
+              <label class="field">
+                <span class="field-label">비율</span>
+                <span class="input-unit"><input type="text" id="saleRate" class="input" inputmode="decimal" placeholder="예: 30" autocomplete="off"><span class="unit">%</span></span>
+              </label>
+              <label class="field">
+                <span class="field-label">계산 방식</span>
+                <select id="saleMode" class="select">
+                  <option value="discount">할인 (빼기)</option>
+                  <option value="markup">할증 (더하기)</option>
+                </select>
+              </label>
+            </div>
+            <output class="calc-result" id="rSale" for="salePrice saleRate saleMode">값을 입력하면 바로 계산됩니다</output>
+          </article>
+
+          <article class="calc-card">
+            <h2 class="calc-title">A는 B의 몇 %인지</h2>
+            <p class="calc-desc">두 값의 비율을 퍼센트로 확인합니다. 예: 30은 200의 15%</p>
+            <div class="field-grid two">
+              <label class="field">
+                <span class="field-label">A (부분)</span>
+                <input type="text" id="ratioA" class="input" inputmode="decimal" placeholder="예: 30" autocomplete="off">
+              </label>
+              <label class="field">
+                <span class="field-label">B (전체)</span>
+                <input type="text" id="ratioB" class="input" inputmode="decimal" placeholder="예: 200" autocomplete="off">
+              </label>
+            </div>
+            <output class="calc-result" id="rRatio" for="ratioA ratioB">값을 입력하면 바로 계산됩니다</output>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- ================= 날짜 ================= -->
+      <div class="tab-panel" id="panelDate" role="tabpanel" aria-labelledby="tabDate" tabindex="0" hidden>
+        <div class="calc-grid">
+
+          <article class="calc-card">
+            <h2 class="calc-title">두 날짜 사이 일수</h2>
+            <p class="calc-desc">시작일과 끝나는 날 사이가 며칠인지 계산합니다.</p>
+            <div class="field-grid two">
+              <label class="field">
+                <span class="field-label">시작일</span>
+                <input type="date" id="dStart" class="input">
+              </label>
+              <label class="field">
+                <span class="field-label">끝나는 날</span>
+                <input type="date" id="dEnd" class="input">
+              </label>
+            </div>
+            <label class="check-line"><input type="checkbox" id="chkInclusive"> <span>초일 포함 (시작일을 1일로 셈)</span></label>
+            <output class="calc-result" id="rDays" for="dStart dEnd chkInclusive">날짜를 고르면 바로 계산됩니다</output>
+          </article>
+
+          <article class="calc-card">
+            <h2 class="calc-title">기준일에서 N일 전 · 후</h2>
+            <p class="calc-desc">기준일로부터 며칠 뒤(또는 전)가 무슨 요일인지 확인합니다.</p>
+            <div class="field-grid three">
+              <label class="field">
+                <span class="field-label">기준일</span>
+                <input type="date" id="baseDate" class="input">
+              </label>
+              <label class="field">
+                <span class="field-label">일수</span>
+                <span class="input-unit"><input type="number" id="offsetN" class="input" inputmode="numeric" min="0" step="1" value="100"><span class="unit">일</span></span>
+              </label>
+              <label class="field">
+                <span class="field-label">방향</span>
+                <select id="offsetDir" class="select">
+                  <option value="after">후 (더하기)</option>
+                  <option value="before">전 (빼기)</option>
+                </select>
+              </label>
+            </div>
+            <output class="calc-result" id="rOffset" for="baseDate offsetN offsetDir">날짜를 고르면 바로 계산됩니다</output>
+          </article>
+
+          <article class="calc-card">
+            <h2 class="calc-title">오늘 기준 D-day</h2>
+            <p class="calc-desc">목표일까지 며칠 남았는지, 며칠 지났는지 계산합니다. <span class="inline-note" id="ddayToday"></span></p>
+            <div class="field-grid two">
+              <label class="field">
+                <span class="field-label">목표일</span>
+                <input type="date" id="ddayTarget" class="input">
+              </label>
+            </div>
+            <output class="calc-result" id="rDday" for="ddayTarget">날짜를 고르면 바로 계산됩니다</output>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- ================= 급여 ================= -->
+      <div class="tab-panel" id="panelSalary" role="tabpanel" aria-labelledby="tabSalary" tabindex="0" hidden>
+        <div class="salary-settings">
+          <div class="field-grid three">
+            <label class="field">
+              <span class="field-label">주 소정근로시간</span>
+              <span class="input-unit"><input type="number" id="wHours" class="input" inputmode="numeric" min="1" max="68" step="1" value="40"><span class="unit">시간</span></span>
+            </label>
+            <label class="field">
+              <span class="field-label">하루 근로시간</span>
+              <span class="input-unit"><input type="number" id="wDaily" class="input" inputmode="numeric" min="1" max="24" step="1" value="8"><span class="unit">시간</span></span>
+            </label>
+            <div class="field">
+              <span class="field-label">주휴수당</span>
+              <label class="check-line boxed"><input type="checkbox" id="chkHoliday" checked> <span>포함</span></label>
+            </div>
+          </div>
+          <div class="salary-tools">
+            <button type="button" class="btn-ghost" id="btnMinWage">2026년 최저임금 10,320원 넣기</button>
+            <p class="hint" id="wHoursNote"></p>
+          </div>
+        </div>
+
+        <div class="calc-grid salary-grid">
+          <article class="calc-card">
+            <h2 class="calc-title">급여 환산</h2>
+            <p class="calc-desc">아무 칸에나 입력하면 나머지 칸이 함께 바뀝니다. 원 단위로 반올림합니다.</p>
+            <div class="field-grid two">
+              <label class="field">
+                <span class="field-label">시급</span>
+                <span class="input-unit"><input type="text" id="payHour" class="input" inputmode="decimal" placeholder="예: 10320" autocomplete="off"><span class="unit">원</span></span>
+              </label>
+              <label class="field">
+                <span class="field-label">일급</span>
+                <span class="input-unit"><input type="text" id="payDay" class="input" inputmode="decimal" placeholder="하루 근로시간 기준" autocomplete="off"><span class="unit">원</span></span>
+              </label>
+              <label class="field">
+                <span class="field-label">주급</span>
+                <span class="input-unit"><input type="text" id="payWeek" class="input" inputmode="decimal" placeholder="주휴 포함 여부 반영" autocomplete="off"><span class="unit">원</span></span>
+              </label>
+              <label class="field">
+                <span class="field-label">월급</span>
+                <span class="input-unit"><input type="text" id="payMonth" class="input" inputmode="decimal" placeholder="세전 월급" autocomplete="off"><span class="unit">원</span></span>
+              </label>
+              <label class="field span-2">
+                <span class="field-label">연봉</span>
+                <span class="input-unit"><input type="text" id="payYear" class="input" inputmode="decimal" placeholder="월급 × 12" autocomplete="off"><span class="unit">원</span></span>
+              </label>
+            </div>
+            <p class="hint" id="hourNote">주 40시간 · 주휴 포함이면 월 환산 209시간입니다.</p>
+          </article>
+
+          <article class="calc-card">
+            <h2 class="calc-title">실수령 참고 추정</h2>
+            <p class="calc-desc">세전 월급에서 공제율만큼 뺀 금액을 보여줍니다. 실제 급여명세서와는 다를 수 있는 참고용입니다.</p>
+            <div class="field-grid two">
+              <label class="field">
+                <span class="field-label">공제율 (직접 조정)</span>
+                <span class="input-unit"><input type="number" id="dedRate" class="input" inputmode="decimal" min="0" max="40" step="0.1" value="10"><span class="unit">%</span></span>
+              </label>
+            </div>
+            <input type="range" id="dedRange" class="range" min="0" max="40" step="0.5" value="10" aria-label="공제율 조정">
+            <output class="calc-result" id="rNet" for="dedRate dedRange">급여를 입력하면 바로 계산됩니다</output>
+            <p class="hint">국민연금·건강보험·장기요양·고용보험과 소득세를 합친 실제 공제율은 소득과 부양가족 수에 따라 달라집니다. 이 계산은 4대보험 요율을 따로 적용하지 않은 단순 추정치입니다.</p>
+          </article>
+        </div>
+
+        <p class="salary-source">최저임금 기준: 고용노동부 고시 제2025-47호, 2026년 1월 1일~12월 31일 적용 시간급 10,320원(월 환산 2,156,880원 · 주 소정근로 40시간, 유급주휴 8시간 포함 209시간 기준). 출처: <a href="https://www.minimumwage.go.kr/" target="_blank" rel="noopener noreferrer">최저임금위원회</a></p>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="guide" class="howto">
+    <div class="wrap">
+      <h2>사용법</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <h3>계산기 탭 고르기</h3>
+          <p>퍼센트 · 날짜 · 급여 중 필요한 탭을 누릅니다. 탭은 키보드 좌우 화살표로도 옮길 수 있습니다.</p>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <h3>값 입력</h3>
+          <p>계산기 버튼 없이 입력하는 즉시 결과가 갱신됩니다. 쉼표가 들어간 금액(예: 1,500,000)도 그대로 붙여 넣으면 됩니다.</p>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <h3>기준 확인</h3>
+          <p>급여 탭에서는 주 소정근로시간·하루 근로시간·주휴수당 포함 여부를 먼저 맞춰야 환산값이 정확해집니다.</p>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <h3>결과 확인</h3>
+          <p>결과는 화면에만 표시되고 어디에도 저장되지 않습니다. 새로고침하면 입력값이 사라집니다.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap">
+      <h2>자주 묻는 질문</h2>
+      <details>
+        <summary>'전체의 X%'와 'A는 B의 몇 %'는 무엇이 다른가요?</summary>
+        <p>앞은 전체 값과 비율을 알고 금액을 구하는 계산(25만 원의 15% = 37,500원)이고, 뒤는 두 값의 비율을 구하는 계산(30 ÷ 200 = 15%)입니다.</p>
+      </details>
+      <details>
+        <summary>할인율 계산이 맞는지 어떻게 확인하나요?</summary>
+        <p>5만 원에서 30% 할인이면 차액 15,000원, 결제 금액 35,000원입니다. '할인'은 원래 금액에서 빼고, '할증'은 더합니다. 부가세 포함 여부처럼 기준이 다른 금액은 따로 계산하세요.</p>
+      </details>
+      <details>
+        <summary>두 날짜 사이 일수가 하루씩 다르게 나옵니다.</summary>
+        <p>'초일 포함'을 켜면 시작일을 1일로 세어 하루가 늘어납니다. 숙박 일수·근무 일수처럼 첫날을 포함해 세는 경우에 켜세요. 시간대(timezone) 때문에 하루가 밀리지 않도록 연·월·일을 정수로 나눠 계산합니다.</p>
+      </details>
+      <details>
+        <summary>월급을 209시간으로 계산하는 기준이 무엇인가요?</summary>
+        <p>이 도구는 (주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12를 반올림합니다. 주 40시간에 주휴 8시간이면 48 × 4.345주 = 208.57시간이라 209시간이 되고, 최저임금 월 환산액 2,156,880원도 같은 209시간 기준입니다. 주 20시간이면 24 × 4.345 = 104.28시간을 반올림해 104시간으로 계산합니다.</p>
+      </details>
+      <details>
+        <summary>주 15시간 미만인데 주휴수당이 붙나요?</summary>
+        <p>주 소정근로시간이 15시간 미만이면 주휴수당이 발생하지 않으므로, 이 도구는 '포함'을 켜 두어도 주휴시간을 더하지 않고 안내를 표시합니다.</p>
+      </details>
+      <details>
+        <summary>실수령액이 실제 통장에 들어온 금액과 달라요.</summary>
+        <p>공제율 하나로 계산하는 참고용 추정치이기 때문입니다. 실제로는 4대보험 요율, 과세표준과 소득세, 부양가족·비과세 항목, 회사 규정이 모두 반영됩니다. 정확한 금액은 급여명세서나 회사 급여 담당자에게 확인하세요.</p>
+      </details>
+      <details>
+        <summary>입력한 값이 저장되거나 전송되나요?</summary>
+        <p>아니요. 쿠키·로컬 저장소를 쓰지 않고 서버로 보내지도 않습니다. 모든 계산은 브라우저 안에서 끝납니다.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="more-tools" aria-labelledby="moreToolsTitle">
+    <div class="wrap">
+      <h2 id="moreToolsTitle">디지털 꿀팁 연구소 다른 무료 도구</h2>
+      <p class="more-tools-lead">설치·회원가입 없이 브라우저에서 바로 쓰는 도구입니다. 입력한 내용은 서버로 보내지 않습니다.</p>
+      <ul class="tool-cards">
+        <li>
+          <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/pdf-tools/">
+            <span class="tool-mark" aria-hidden="true">PDF</span>
+            <span class="tool-name">PDF 도구</span>
+            <span class="tool-desc">합치기 · 분할·페이지 추출 · 이미지↔PDF</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/image-tools/">
+            <span class="tool-mark" aria-hidden="true">IMG</span>
+            <span class="tool-name">이미지 도구</span>
+            <span class="tool-desc">용량 줄이기 · 리사이즈 · WebP/JPG/PNG 변환</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/text-counter/">
+            <span class="tool-mark" aria-hidden="true">123</span>
+            <span class="tool-name">글자수 계산기</span>
+            <span class="tool-desc">글자수·바이트(UTF-8·EUC-KR·NEIS) 계산</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/qr-maker/">
+            <span class="tool-mark" aria-hidden="true">QR</span>
+            <span class="tool-name">QR 메이커</span>
+            <span class="tool-desc">Wi-Fi · URL · 텍스트 QR 생성, SVG/PNG 저장</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/password-gen/">
+            <span class="tool-mark" aria-hidden="true">#</span>
+            <span class="tool-name">비밀번호 생성기</span>
+            <span class="tool-desc">암호학적 난수 · 엔트로피 강도 검사 · 패스프레이즈</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="trust-badge small"><span class="dot" aria-hidden="true"></span>서버 전송 없이 브라우저 안에서만 로컬 처리</span>
+    <p class="footer-links">
+      <a href="#calculators">퍼센트</a> · <a href="#calculators">날짜 · D-day</a> · <a href="#calculators">시급 · 연봉</a> · <a href="#faq">FAQ</a>
+    </p>
+    <p class="footer-note">© <span id="year">2026</span> 디지털 꿀팁 연구소 (Digital Tips Lab) · 서버 없이 브라우저에서 직접 처리합니다</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
