@@ -45,6 +45,8 @@
     "오늘 기준 D-day 계산",
     "시급·일급·주급·월급·연봉 상호 환산",
     "주 소정근로시간·일 근로시간·주휴수당 포함 여부 설정",
+    "주휴시간 법정 상한 8시간 반영(주 40시간 초과 시)",
+    "퍼센트 계산 값 단위 선택(원·명·개·개월·㎡·점·없음)",
     "2026년 최저임금(10,320원) 프리셋",
     "공제율을 직접 조정하는 실수령 참고 추정",
     "100% 브라우저 로컬 처리"
@@ -78,6 +80,16 @@
     },
     {
       "@type": "Question",
+      "name": "주 15시간 이상이면 주휴수당을 받을 수 있나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "이 계산은 입력한 시간에 따른 단순 환산이며 실제 주휴수당 발생 여부를 확정하지 않습니다. 고용노동부 안내는 4주 평균 주 소정근로시간이 15시간 이상이고 해당 주의 소정근로일을 개근하는 등의 요건을 함께 들고 있어, 근로계약과 근로형태를 확인해야 합니다. 불규칙한 근로형태는 별도 산정이 필요합니다." }
+    },
+    {
+      "@type": "Question",
+      "name": "주 40시간을 넘으면 주휴시간이 어떻게 계산되나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "주휴시간은 주 소정근로시간 ÷ 5로 계산하되 법정 상한이 8시간입니다. 그래서 주 48시간을 입력해도 주휴시간은 9.6시간이 아니라 8시간까지만 더합니다. 월 환산 시간은 (주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12를 반올림해 계산합니다." }
+    },
+    {
+      "@type": "Question",
       "name": "실수령액은 정확한가요?",
       "acceptedAnswer": { "@type": "Answer", "text": "정확한 금액이 아니라 참고용 추정치입니다. 실제 공제는 국민연금·건강보험·장기요양·고용보험 요율과 과세표준, 부양가족 수, 비과세 항목, 회사 규정에 따라 달라집니다. 이 도구는 사용자가 직접 조정한 공제율 하나로 세전 금액에서 빼기만 하므로, 급여명세서와 차이가 날 수 있습니다." }
     },
@@ -95,7 +107,7 @@
 
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="https://k5w97d6dgb-dot.github.io/">
+    <a class="brand" href="./" aria-label="퍼센트·날짜·급여 계산기 홈">
       <span class="brand-mark" aria-hidden="true">%</span>
       <span class="brand-text">디지털 꿀팁 연구소</span>
     </a>
@@ -121,14 +133,28 @@
 
   <section id="calculators" class="calculators">
     <div class="wrap">
-      <div class="tabs" role="tablist" aria-label="계산기 종류">
-        <button type="button" class="tab" id="tabPercent" role="tab" aria-selected="true" aria-controls="panelPercent" tabindex="0">퍼센트</button>
+      <div class="tabs" role="tablist" aria-label="계산기 종류">        <button type="button" class="tab" id="tabPercent" role="tab" aria-selected="true" aria-controls="panelPercent" tabindex="0">퍼센트</button>
         <button type="button" class="tab" id="tabDate" role="tab" aria-selected="false" aria-controls="panelDate" tabindex="-1">날짜 · D-day</button>
         <button type="button" class="tab" id="tabSalary" role="tab" aria-selected="false" aria-controls="panelSalary" tabindex="-1">시급 · 연봉</button>
       </div>
 
       <!-- ================= 퍼센트 ================= -->
       <div class="tab-panel" id="panelPercent" role="tabpanel" aria-labelledby="tabPercent" tabindex="0">
+        <div class="percent-settings">
+          <label class="field">
+            <span class="field-label">값 단위</span>
+            <select id="pUnit" class="select">
+              <option value="원" selected>원 (금액)</option>
+              <option value="명">명 (사람 수)</option>
+              <option value="개">개 (물건 수)</option>
+              <option value="개월">개월</option>
+              <option value="㎡">㎡ (넓이)</option>
+              <option value="점">점 (점수)</option>
+              <option value="">단위 없음</option>
+            </select>
+          </label>
+          <p class="hint">퍼센트 · 증감률 · 비율 카드에 적용됩니다. 할인·할증 카드는 금액(원) 전용입니다.</p>
+        </div>
         <div class="calc-grid">
 
           <article class="calc-card">
@@ -137,7 +163,7 @@
             <div class="field-grid two">
               <label class="field">
                 <span class="field-label">전체 값</span>
-                <span class="input-unit"><input type="text" id="pAll" class="input" inputmode="decimal" placeholder="예: 250000" autocomplete="off"><span class="unit">원</span></span>
+                <span class="input-unit"><input type="text" id="pAll" class="input" inputmode="decimal" placeholder="예: 250000" autocomplete="off"><span class="unit" id="pUnitLabel">원</span></span>
               </label>
               <label class="field">
                 <span class="field-label">비율</span>
@@ -331,6 +357,7 @@
           </article>
         </div>
 
+        <p class="salary-source">주휴수당 안내: 이 계산은 입력한 시간에 따른 단순 환산이며 실제 주휴수당 발생 여부를 확정하지 않습니다. 고용노동부 안내는 4주 평균 주 소정근로시간 15시간 이상, 해당 주의 소정근로일 개근 등 요건을 함께 들므로 근로계약·근로형태를 확인해야 합니다. 불규칙한 근로형태는 별도 산정이 필요합니다. <a href="https://www.moel.go.kr/" target="_blank" rel="noopener noreferrer">고용노동부</a></p>
         <p class="salary-source">최저임금 기준: 고용노동부 고시 제2025-47호, 2026년 1월 1일~12월 31일 적용 시간급 10,320원(월 환산 2,156,880원 · 주 소정근로 40시간, 유급주휴 8시간 포함 209시간 기준). 출처: <a href="https://www.minimumwage.go.kr/" target="_blank" rel="noopener noreferrer">최저임금위원회</a></p>
       </div>
 
@@ -386,7 +413,15 @@
       </details>
       <details>
         <summary>주 15시간 미만인데 주휴수당이 붙나요?</summary>
-        <p>주 소정근로시간이 15시간 미만이면 주휴수당이 발생하지 않으므로, 이 도구는 '포함'을 켜 두어도 주휴시간을 더하지 않고 안내를 표시합니다.</p>
+        <p>주 소정근로시간이 15시간 미만이면 주휴수당이 발생하지 않으므로, 이 도구는 '포함'을 켜 두어도 주휴시간을 더하지 않고 안내를 표시합니다. 다만 이 계산은 입력한 시간에 따른 단순 환산이며 실제 발생 여부를 확정하지 않습니다.</p>
+      </details>
+      <details>
+        <summary>주 15시간 이상이면 주휴수당을 받을 수 있나요?</summary>
+        <p>이 계산은 입력한 시간에 따른 단순 환산이며 실제 주휴수당 발생 여부를 확정하지 않습니다. 고용노동부 안내는 4주 평균 주 소정근로시간이 15시간 이상이고 해당 주의 소정근로일을 개근하는 등의 요건을 함께 들고 있어, 근로계약과 근로형태를 확인해야 합니다. 불규칙한 근로형태는 별도 산정이 필요합니다.</p>
+      </details>
+      <details>
+        <summary>주 40시간을 넘으면 주휴시간이 어떻게 계산되나요?</summary>
+        <p>주휴시간은 주 소정근로시간 ÷ 5로 계산하되 법정 상한이 8시간입니다. 그래서 주 48시간을 입력해도 9.6시간이 아니라 8시간까지만 더합니다. 월 환산 시간은 (주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12를 반올림합니다.</p>
       </details>
       <details>
         <summary>실수령액이 실제 통장에 들어온 금액과 달라요.</summary>
@@ -437,6 +472,13 @@
             <span class="tool-mark" aria-hidden="true">#</span>
             <span class="tool-name">비밀번호 생성기</span>
             <span class="tool-desc">암호학적 난수 · 엔트로피 강도 검사 · 패스프레이즈</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/unit-converter/">
+            <span class="tool-mark" aria-hidden="true">↔</span>
+            <span class="tool-name">단위 변환기</span>
+            <span class="tool-desc">길이 · 무게 · 넓이(평) · 온도 · 데이터 · 속도 변환</span>
           </a>
         </li>
       </ul>

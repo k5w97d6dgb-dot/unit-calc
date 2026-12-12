@@ -211,6 +211,15 @@ select.select:focus { border-color: var(--accent); outline: none; box-shadow: 0 
 .hint { margin: .6rem 0 0; font-size: .76rem; color: var(--text-faint); }
 .inline-note { font-weight: 700; color: var(--accent-text); }
 
+/* ---------- percent settings ---------- */
+.percent-settings {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .8rem;
+  padding: .9rem 1.1rem; margin-bottom: 1rem;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+}
+.percent-settings .field { flex: 0 0 210px; }
+.percent-settings .hint { margin: 0; flex: 1 1 260px; }
+
 /* ---------- salary ---------- */
 .salary-settings {
   padding: 1rem 1.15rem; margin-bottom: 1rem;
@@ -256,7 +265,7 @@ select.select:focus { border-color: var(--accent); outline: none; box-shadow: 0 
 .more-tools { padding: 2.6rem 0 2.4rem; border-top: 1px solid var(--border); background: var(--bg-soft); }
 .more-tools h2 { margin: 0 0 .35rem; font-size: 1.15rem; letter-spacing: -.01em; }
 .more-tools-lead { margin: 0 0 1.1rem; font-size: .88rem; color: var(--text-dim); }
-.tool-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: .75rem; }
+.tool-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
 .tool-card {
   display: flex; flex-direction: column; gap: .32rem; height: 100%;
   padding: .9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm);

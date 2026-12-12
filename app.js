@@ -28,6 +28,14 @@
 
   function formatWon(n) { return groupThousands(Math.round(n)); }
 
+  /* 퍼센트 탭의 값 단위(원·명·개·㎡·없음)에 맞춰 표시합니다. 금액이 아니면 소수 둘째 자리까지 보여 줍니다. */
+  function formatAmount(n, unit) {
+    if (!isFinite(n)) return '';
+    if (unit === '원') return groupThousands(Math.round(n)) + '원';
+    var text = groupThousands(String(parseFloat(n.toFixed(2))));
+    return text + (unit || '');
+  }
+
   function formatDecimal(n, digits) {
     if (!isFinite(n)) return '';
     var fixed = n.toFixed(digits);
@@ -106,19 +114,25 @@
      ========================================================= */
   var pAll = byId('pAll');
   var pRate = byId('pRate');
+  var pUnit = byId('pUnit');
   var rPAll = byId('rPAll');
+
+  function selectedUnit() {
+    return pUnit ? pUnit.value : '원';
+  }
 
   function calcPartOf(total, rate) {
     return total * rate / 100;
   }
 
   function updatePart() {
+    var unit = selectedUnit();
     var total = parseNumber(pAll.value);
     var rate = parseNumber(pRate.value);
     if (isNaN(total) || isNaN(rate)) { idle(rPAll); return; }
     var part = calcPartOf(total, rate);
-    show(rPAll, formatWon(part) + '원',
-      formatWon(total) + '원의 ' + formatDecimal(rate, 2) + '% = ' + formatWon(part) + '원');
+    show(rPAll, formatAmount(part, unit),
+      formatAmount(total, unit) + '의 ' + formatDecimal(rate, 2) + '% = ' + formatAmount(part, unit));
   }
 
   var pctFrom = byId('pctFrom');
@@ -131,6 +145,7 @@
   }
 
   function updateChange() {
+    var unit = selectedUnit();
     var from = parseNumber(pctFrom.value);
     var to = parseNumber(pctTo.value);
     if (isNaN(from) || isNaN(to)) { idle(rChange); return; }
@@ -140,9 +155,11 @@
     var tone = rate > 0 ? 'up' : (rate < 0 ? 'down' : null);
     var sign = rate > 0 ? '+' : '';
     var word = delta > 0 ? '증가' : (delta < 0 ? '감소' : '변화 없음');
-    var deltaText = delta === 0 ? '차이 0원' : word + ' ' + formatWon(Math.abs(delta)) + '원';
+    var deltaText = delta === 0
+      ? '차이 ' + formatAmount(0, unit)
+      : word + ' ' + formatAmount(Math.abs(delta), unit);
     show(rChange, sign + formatDecimal(rate, 2) + '%',
-      deltaText + ' (' + formatWon(from) + ' → ' + formatWon(to) + ')', tone);
+      deltaText + ' (' + formatAmount(from, unit) + ' → ' + formatAmount(to, unit) + ')', tone);
   }
 
   var salePrice = byId('salePrice');
@@ -177,15 +194,24 @@
   }
 
   function updateRatio() {
+    var unit = selectedUnit();
     var a = parseNumber(ratioA.value);
     var b = parseNumber(ratioB.value);
     if (isNaN(a) || isNaN(b)) { idle(rRatio); return; }
     if (b === 0) { showError(rRatio, 'B가 0이면 비율을 계산할 수 없습니다'); return; }
     var pct = calcRatio(a, b);
-    show(rRatio, formatDecimal(pct, 2) + '%', formatWon(a) + '은 ' + formatWon(b) + '의 ' + formatDecimal(pct, 2) + '%');
+    show(rRatio, formatDecimal(pct, 2) + '%',
+      formatAmount(a, unit) + '은 ' + formatAmount(b, unit) + '의 ' + formatDecimal(pct, 2) + '%');
+  }
+
+  function updatePercentAll() {
+    var label = byId('pUnitLabel');
+    if (label) label.textContent = selectedUnit();
+    updatePart(); updateChange(); updateRatio();
   }
 
   [pAll, pRate].forEach(function (el) { on(el, 'input', updatePart); });
+  on(pUnit, 'change', updatePercentAll);
   [pctFrom, pctTo].forEach(function (el) { on(el, 'input', updateChange); });
   [salePrice, saleRate].forEach(function (el) { on(el, 'input', updateSale); });
   on(saleMode, 'change', updateSale);
@@ -338,7 +364,8 @@
     var weekly = clampNumber(wHours ? wHours.value : 40, 1, 68, 40);
     var daily = clampNumber(wDaily ? wDaily.value : 8, 1, 24, 8);
     var holiday = !!(chkHoliday && chkHoliday.checked);
-    var holidayHours = holiday && weekly >= 15 ? weekly / 5 : 0;
+    /* 주휴시간은 주 소정근로시간 ÷ 5이지만, 법정 상한이 8시간이라 주 40시간을 넘어도 8시간까지만 더합니다. */
+    var holidayHours = holiday && weekly >= 15 ? Math.min(weekly, 40) / 5 : 0;
     var paidWeekly = weekly + holidayHours;
     var monthHours = Math.round(paidWeekly * 365 / 7 / 12);
     return {
@@ -381,7 +408,9 @@
   function updateSalaryNotes(cfg, sourceValue) {
     if (wHoursNote) {
       if (cfg.holiday && cfg.weekly < 15) {
-        wHoursNote.textContent = '주 15시간 미만은 주휴수당이 발생하지 않아 주휴시간을 제외했습니다.';
+        wHoursNote.textContent = '입력한 주 소정근로시간이 15시간 미만이라 이 계산에서는 주휴시간을 0으로 두었습니다. 실제 발생 여부는 4주 평균과 소정근로일 개근 요건으로 판단합니다.';
+      } else if (cfg.holiday && cfg.weekly > 40) {
+        wHoursNote.textContent = '주휴시간은 법정 상한 8시간까지만 더했습니다(주 40시간 초과분은 주휴에 반영되지 않음).';
       } else if (cfg.holiday) {
         wHoursNote.textContent = '주휴 ' + formatDecimal(cfg.holidayHours, 2) + '시간을 유급시간에 더했습니다.';
       } else {
@@ -517,6 +546,7 @@
   /* 테스트용 노출 (브라우저 화면에는 영향 없음) */
   window.UnitCalc = {
     parseNumber: parseNumber,
+    formatAmount: formatAmount,
     calcPartOf: calcPartOf,
     calcChange: calcChange,
     calcSale: calcSale,
