@@ -5,42 +5,29 @@
   function byId(id) { return document.getElementById(id); }
   function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
 
-  /* ---------- 숫자·표시 도우미 ---------- */
-  function parseNumber(value) {
-    if (value == null) return NaN;
-    var cleaned = String(value)
-      .replace(/,/g, '')
-      .replace(/\s/g, '')
-      .replace(/원|%|일|시간/g, '')
-      .replace(/−/g, '-');
-    if (cleaned === '' || cleaned === '-' || cleaned === '.') return NaN;
-    var n = Number(cleaned);
-    return isFinite(n) ? n : NaN;
-  }
+  /* ---------- 순수 계산 모듈 (calc.js) ----------
+     숫자·날짜·급여 계산은 calc.js 의 `UnitCalcCore` 로 분리했다(브라우저 동작 동일).
+     그 덕분에 DOM 없이 `node --test tests/` 로 스모크 테스트를 돌릴 수 있다. */
+  var Core = (typeof window !== 'undefined' ? window.UnitCalcCore : null) || null;
+  if (!Core) throw new Error('calc.js(UnitCalcCore)를 먼저 불러와야 합니다.');
 
-  function groupThousands(value) {
-    var text = String(value);
-    var negative = text.charAt(0) === '-';
-    if (negative) text = text.slice(1);
-    text = text.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return negative ? '-' + text : text;
-  }
-
-  function formatWon(n) { return groupThousands(Math.round(n)); }
-
-  /* 퍼센트 탭의 값 단위(원·명·개·㎡·없음)에 맞춰 표시합니다. 금액이 아니면 소수 둘째 자리까지 보여 줍니다. */
-  function formatAmount(n, unit) {
-    if (!isFinite(n)) return '';
-    if (unit === '원') return groupThousands(Math.round(n)) + '원';
-    var text = groupThousands(String(parseFloat(n.toFixed(2))));
-    return text + (unit || '');
-  }
-
-  function formatDecimal(n, digits) {
-    if (!isFinite(n)) return '';
-    var fixed = n.toFixed(digits);
-    return fixed.replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
-  }
+  var parseNumber = Core.parseNumber;
+  var groupThousands = Core.groupThousands;
+  var formatWon = Core.formatWon;
+  var formatAmount = Core.formatAmount;
+  var formatDecimal = Core.formatDecimal;
+  var calcPartOf = Core.calcPartOf;
+  var calcChange = Core.calcChange;
+  var calcSale = Core.calcSale;
+  var calcRatio = Core.calcRatio;
+  var parseYMD = Core.parseYMD;
+  var addDays = Core.addDays;
+  var dayDiff = Core.dayDiff;
+  var formatKo = Core.formatKo;
+  var ddayText = Core.ddayText;
+  var clampNumber = Core.clampNumber;
+  var hourlyFrom = Core.hourlyFrom;
+  var salaryBreakdown = Core.salaryBreakdown;
 
   function idle(el) {
     if (!el) return;
@@ -121,10 +108,6 @@
     return pUnit ? pUnit.value : '원';
   }
 
-  function calcPartOf(total, rate) {
-    return total * rate / 100;
-  }
-
   function updatePart() {
     var unit = selectedUnit();
     var total = parseNumber(pAll.value);
@@ -138,11 +121,6 @@
   var pctFrom = byId('pctFrom');
   var pctTo = byId('pctTo');
   var rChange = byId('rChange');
-
-  function calcChange(from, to) {
-    if (from === 0) return NaN;
-    return (to - from) / from * 100;
-  }
 
   function updateChange() {
     var unit = selectedUnit();
@@ -167,12 +145,6 @@
   var saleMode = byId('saleMode');
   var rSale = byId('rSale');
 
-  function calcSale(price, rate, mode) {
-    var diff = price * rate / 100;
-    var final = mode === 'markup' ? price + diff : price - diff;
-    return { diff: Math.abs(diff), final: final };
-  }
-
   function updateSale() {
     var price = parseNumber(salePrice.value);
     var rate = parseNumber(saleRate.value);
@@ -187,11 +159,6 @@
   var ratioA = byId('ratioA');
   var ratioB = byId('ratioB');
   var rRatio = byId('rRatio');
-
-  function calcRatio(a, b) {
-    if (b === 0) return NaN;
-    return a / b * 100;
-  }
 
   function updateRatio() {
     var unit = selectedUnit();
@@ -218,49 +185,8 @@
   [ratioA, ratioB].forEach(function (el) { on(el, 'input', updateRatio); });
 
   /* =========================================================
-     날짜 계산 (YYYY-MM-DD를 정수로 나눠 UTC 기준 일수로 계산)
+     날짜 계산 — 순수 함수는 calc.js (UTC 일수 기준이라 시간대 오차 0)
      ========================================================= */
-  var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-
-  function parseYMD(value) {
-    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
-    if (!match) return null;
-    var y = Number(match[1]);
-    var m = Number(match[2]);
-    var d = Number(match[3]);
-    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-    var ymd = { y: y, m: m, d: d };
-    var roundTrip = fromDayNumber(toDayNumber(ymd));
-    if (roundTrip.y !== y || roundTrip.m !== m || roundTrip.d !== d) return null;
-    return ymd;
-  }
-
-  function toDayNumber(ymd) {
-    return Math.round(Date.UTC(ymd.y, ymd.m - 1, ymd.d) / 86400000);
-  }
-
-  function fromDayNumber(days) {
-    var date = new Date(days * 86400000);
-    return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() };
-  }
-
-  function addDays(ymd, amount) {
-    return fromDayNumber(toDayNumber(ymd) + amount);
-  }
-
-  function dayDiff(startYmd, endYmd) {
-    return toDayNumber(endYmd) - toDayNumber(startYmd);
-  }
-
-  function weekdayOf(ymd) {
-    var date = new Date(Date.UTC(ymd.y, ymd.m - 1, ymd.d));
-    return WEEKDAYS[date.getUTCDay()];
-  }
-
-  function formatKo(ymd) {
-    return ymd.y + '년 ' + ymd.m + '월 ' + ymd.d + '일 (' + weekdayOf(ymd) + ')';
-  }
-
   function todayYMD() {
     var now = new Date();
     return { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
@@ -312,13 +238,6 @@
   var rDday = byId('rDday');
   var ddayTodayNote = byId('ddayToday');
 
-  function ddayText(target, today) {
-    var diff = dayDiff(today, target);
-    if (diff === 0) return { label: 'D-Day', sub: '오늘이 목표일입니다' };
-    if (diff > 0) return { label: 'D-' + diff, sub: diff + '일 남았습니다' };
-    return { label: 'D+' + Math.abs(diff), sub: Math.abs(diff) + '일 지났습니다' };
-  }
-
   function updateDday() {
     var target = parseYMD(ddayTarget.value);
     if (!target) { idle(rDday); return; }
@@ -352,48 +271,12 @@
   };
   var lastSource = null;
 
-  function clampNumber(value, min, max, fallback) {
-    var n = parseNumber(value);
-    if (isNaN(n)) return fallback;
-    if (n < min) return min;
-    if (n > max) return max;
-    return n;
-  }
-
+  /* 화면 입력값을 읽어 calc.js 의 순수 계산(주휴시간 상한·월 환산 반올림 포함)에 넘깁니다. */
   function salaryConfig() {
     var weekly = clampNumber(wHours ? wHours.value : 40, 1, 68, 40);
     var daily = clampNumber(wDaily ? wDaily.value : 8, 1, 24, 8);
     var holiday = !!(chkHoliday && chkHoliday.checked);
-    /* 주휴시간은 주 소정근로시간 ÷ 5이지만, 법정 상한이 8시간이라 주 40시간을 넘어도 8시간까지만 더합니다. */
-    var holidayHours = holiday && weekly >= 15 ? Math.min(weekly, 40) / 5 : 0;
-    var paidWeekly = weekly + holidayHours;
-    var monthHours = Math.round(paidWeekly * 365 / 7 / 12);
-    return {
-      weekly: weekly, daily: daily, holiday: holiday,
-      holidayHours: holidayHours, paidWeekly: paidWeekly, monthHours: monthHours
-    };
-  }
-
-  function hourlyFrom(unit, value, cfg) {
-    switch (unit) {
-      case 'hour': return value;
-      case 'day': return value / cfg.daily;
-      case 'week': return value / cfg.paidWeekly;
-      case 'month': return value / cfg.monthHours;
-      case 'year': return value / cfg.monthHours / 12;
-      default: return NaN;
-    }
-  }
-
-  function salaryBreakdown(hourly, cfg) {
-    var month = hourly * cfg.monthHours;
-    return {
-      hour: hourly,
-      day: hourly * cfg.daily,
-      week: hourly * cfg.paidWeekly,
-      month: month,
-      year: month * 12
-    };
+    return Core.salaryConfig(weekly, daily, holiday);
   }
 
   function writeSalary(breakdown, skipUnit) {
@@ -545,6 +428,7 @@
 
   /* 테스트용 노출 (브라우저 화면에는 영향 없음) */
   window.UnitCalc = {
+    core: Core,
     parseNumber: parseNumber,
     formatAmount: formatAmount,
     calcPartOf: calcPartOf,
@@ -552,10 +436,10 @@
     calcSale: calcSale,
     calcRatio: calcRatio,
     parseYMD: parseYMD,
-    toDayNumber: toDayNumber,
+    toDayNumber: Core.toDayNumber,
     dayDiff: dayDiff,
     addDays: addDays,
-    weekdayOf: weekdayOf,
+    weekdayOf: Core.weekdayOf,
     formatKo: formatKo,
     salaryConfig: salaryConfig,
     hourlyFrom: hourlyFrom,

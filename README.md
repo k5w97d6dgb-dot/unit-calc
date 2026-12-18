@@ -27,11 +27,27 @@
 ```
 index.html  화면·메타태그·JSON-LD(WebApplication, FAQPage)
 style.css   라이트/다크 테마, 반응형 레이아웃
-app.js      계산 로직 (외부 라이브러리 0)
+calc.js     순수 계산 모듈 (DOM 의존 0 · 브라우저는 UnitCalcCore, Node는 require)
+app.js      화면 연결 (calc.js 를 불러 쓰는 DOM 코드)
+tests/      node --test 스모크 테스트 (unit-calc.test.mjs)
 robots.txt  수집 허용
 sitemap.xml 사이트맵
 og-image.png 공유 미리보기 이미지 (1200×630)
 ```
+
+## 테스트
+
+계산 규칙은 `calc.js` 하나에 모여 있고, 외부 의존성 없이 Node 내장 테스트 러너로 검증합니다.
+
+```bash
+node --test tests/*.test.mjs      # Node 22 기준 (7개 테스트)
+```
+
+- 퍼센트(전체의 X%·증감률·할인/할증·비율), 날짜(없는 날짜 거부·윤년·일수·요일·D-day),
+  급여(주휴시간 법정 상한 8시간 → 48h·40h 모두 8h, 15h 미만 0, 15h면 3h,
+  월 환산 209/243/174시간, 최저임금 10,320원 4단위 역산)를 손계산 상수로 확인합니다.
+- 화면(DOM)은 브라우저에서 확인합니다. `calc.js` 분리 전후로 가짜 DOM 회귀 64항목이 동일하게 통과했습니다.
+
 
 ## 계산 기준
 
